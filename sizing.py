@@ -4,11 +4,18 @@ def position_size(
     target_vol: float = 0.02,
     cap: int = 1000
 ) -> int:
-    """Shares to hold for a signal in [-1, 1] at today's volatility.
+    """Calculate volatility-scaled position size."""
 
-    Full size (cap shares) when vol equals target_vol, smaller when vol
-    is higher, never larger than cap when vol is lower; the signal is
-    clipped to [-1, 1]; zero or negative vol means stay flat.
-    Truncate to an int.
-    """
-    raise NotImplementedError
+    # Stay flat if volatility is zero or negative
+    if vol <= 0:
+        return 0
+
+    # Clip signal to the range [-1, 1]
+    signal = max(-1.0, min(1.0, signal))
+
+    # Reduce exposure when volatility is high
+    # Never increase exposure above the normal allocation
+    scale = min(1.0, target_vol / vol)
+
+    # Calculate position size and truncate to an integer
+    return int(signal * cap * scale)
